@@ -1,0 +1,153 @@
+/* Rizz, the roving portfolio pet. Sprite sheet: 9 run frames, each 205x145 (aspect 0.707). */
+.inky { position: relative; z-index: 60; display: grid; height: 0; overflow-x: clip; pointer-events: none; } /* zero-height block at the top of the page: Rizz scrolls with the content */
+.inky__mover { grid-area: 1 / 1; align-self: start; justify-self: start; width: var(--w); height: var(--h); transition-property: transform; transition-timing-function: cubic-bezier(.45, .05, .35, 1); will-change: transform; }
+.inky__body { all: unset; box-sizing: border-box; display: block; width: 100%; height: 100%; cursor: pointer; pointer-events: auto; -webkit-tap-highlight-color: transparent; }
+.inky__body:focus-visible { outline: 2px solid #f4b21b; outline-offset: 4px; border-radius: 16px; }
+.inky__flip, .inky__hop, .inky__bob { display: block; width: 100%; height: 100%; }
+.inky__flip { position: relative; transform-origin: 50% 100%; }
+.is-turning .inky__sprite:not(.inky__turn) { opacity: 0 !important; }
+.inky__sprite.inky__turn { inset: 0 -25%; background-image: url("/pet/inky-turn.webp"); background-size: 500% 100%; animation: inky-turn .3s steps(5) forwards; }
+@keyframes inky-turn { from { background-position-x: 0; } to { background-position-x: calc(var(--w) * -7.5); } }
+@media (prefers-reduced-motion: reduce) { .inky__turn { display: none; } .is-turning .inky__idle { opacity: 1 !important; } }
+.inky__sway { transform-origin: 50% 100%; transition: transform .25s cubic-bezier(.3, 1.5, .5, 1); }
+.inky__bob { position: relative; transform-origin: 50% 100%; }
+
+.inky__sprite { position: absolute; inset: 0; background-repeat: no-repeat; }
+.inky__run { background-image: var(--run-src); background-size: calc(var(--w) * var(--frames)) 100%; opacity: 0; }
+.inky__idle { background-image: var(--idle-src); background-size: 1600% 100%; animation: inky-tail 1.6s steps(16) infinite; }
+.inky__blink { background-image: var(--blink-src); background-size: 1600% 100%; opacity: 0; }
+
+/* idle: breathing squash & stretch, a lazy float, and a blink */
+.inky__bob { animation: inky-breathe 3.2s ease-in-out infinite; }
+.inky__blink { animation: inky-blink 4.6s steps(1) infinite, inky-tail 1.6s steps(16) infinite; }
+@keyframes inky-tail { from { background-position-x: 0; } to { background-position-x: calc(var(--w) * -16); } }
+@keyframes inky-breathe {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  50% { transform: translateY(-4px) scale(.97, 1.045); }
+}
+@keyframes inky-blink {
+  0%, 92%, 100% { opacity: 0; }
+  93%, 96% { opacity: 1; }
+}
+
+/* moving: run cycle from the GIF, plus a lean and a bouncy squash */
+.is-moving .inky__run { opacity: 1; animation: inky-run var(--run-dur) steps(var(--frames)) infinite; }
+.is-moving .inky__idle, .is-moving .inky__blink { opacity: 0; animation: none; }
+.is-moving .inky__bob { animation: inky-glide .45s ease-in-out infinite; }
+@keyframes inky-run { from { background-position-x: 0; } to { background-position-x: calc(var(--w) * var(--frames) * -1); } }
+@keyframes inky-glide {
+  0%, 100% { transform: translateY(0) scale(1.04, .96) rotate(-1.5deg); }
+  50% { transform: translateY(-8px) scale(.97, 1.04) rotate(1.5deg); }
+}
+
+/* click: a jump with a squish on landing */
+.inky__hop.go { animation: inky-hop .5s cubic-bezier(.3, .7, .4, 1); transform-origin: 50% 100%; }
+@keyframes inky-hop {
+  0% { transform: scale(1.12, .86); }
+  35% { transform: translateY(-22px) scale(.92, 1.12); }
+  70% { transform: translateY(0) scale(1.1, .88); }
+  100% { transform: none; }
+}
+
+/* dialogue bubble */
+.inky__bubble { grid-area: 1 / 1; align-self: start; justify-self: start; z-index: 1; width: max-content; max-width: min(300px, calc(100vw - 16px)); min-width: 150px; padding: 8px 24px 9px 11px; border-radius: 23px; background: #0b0b0c; color: #fff; box-shadow: 0 10px 30px rgba(0, 0, 0, .25); pointer-events: auto; animation: inky-pop .22s cubic-bezier(.3, 1.4, .5, 1); transform-origin: var(--tail) 100%; transition: opacity .12s; }
+.inky__bubble.below { transform-origin: var(--tail) 0; }
+.inky__bubble::after { content: ""; position: absolute; left: calc(var(--tail) - 7px); bottom: -7px; width: 14px; height: 14px; background: #0b0b0c; border-radius: 3px; transform: rotate(45deg); }
+.inky__bubble.below::after { bottom: auto; top: -7px; }
+@keyframes inky-pop { from { opacity: 0; transform: scale(.85) translateY(6px); } }
+.inky__name { display: flex; gap: 10px; align-items: center; font: 600 12px ui-sans-serif, system-ui, sans-serif; color: #9a9a9e; }
+.inky__name span { font: 11px ui-monospace, monospace; letter-spacing: .06em; color: #6c6c70; }
+.inky__text { margin: 3px 0 0 !important; font: 700 13px/1.4 ui-sans-serif, system-ui, sans-serif !important; color: #fff !important; min-height: 1.4em; cursor: default; }
+.inky__sub { margin: 6px 0 0 !important; font: 13px/1.4 ui-sans-serif, system-ui, sans-serif !important; color: #b4b4b8 !important; }
+.inky__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); margin: 0 !important; }
+.inky__caret { display: inline-block; width: 2px; height: 1em; margin-left: 2px; vertical-align: -2px; background: #fff; animation: inky-caret .8s steps(1) infinite; }
+@keyframes inky-caret { 50% { opacity: 0; } }
+.inky__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.inky__actions button { padding: 7px 12px; border: 0; border-radius: 999px; background: #f4b21b; color: #111; font: 700 12px ui-sans-serif, system-ui, sans-serif; cursor: pointer; }
+.inky__actions button:hover { background: #ffd46b; }
+.inky__actions button.ghost { background: transparent; color: #cfcfd2; box-shadow: inset 0 0 0 1px #3a3a3e; }
+.inky__actions button.ghost:hover { background: #1c1c1e; }
+.inky__actions button:focus-visible, .inky__x:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.inky__x { position: absolute; top: 6px; right: 8px; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #8a8a8e; font-size: 18px; line-height: 1; cursor: pointer; }
+.inky__x:hover { color: #fff; background: #222; }
+
+.inky__wake { position: fixed; right: 16px; bottom: 16px; z-index: 60; display: inline-flex; gap: 6px; align-items: center; padding: 8px 14px; border: 0; border-radius: 999px; background: #0b0b0c; color: #fff; font: 600 13px ui-sans-serif, system-ui, sans-serif; cursor: pointer; box-shadow: 0 8px 24px rgba(0, 0, 0, .2); }
+.inky__wake:hover { background: #222; }
+
+@media (prefers-reduced-motion: reduce) {
+  .inky__flip, .inky__bob, .inky__idle, .inky__blink, .inky__run, .inky__hop, .inky__bubble { animation: none !important; }
+  .inky__mover, .inky__flip { transition: none !important; }
+}
+
+/* pop out: shrink with a little ink splat */
+.is-popping { animation: inky-pop-out .52s cubic-bezier(.5, -0.4, .7, .4) forwards; }
+@keyframes inky-pop-out { 30% { transform: scale(1.2, .8); } 100% { transform: scale(0) rotate(-25deg); opacity: 0; } }
+
+/* ---- polish ---- */
+/* soft ground shadow that shrinks as he floats up */
+.inky__shadow { position: absolute; left: 14%; right: 14%; bottom: -7px; height: 12%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, .28), rgba(0, 0, 0, 0)); animation: inky-shadow 3.2s ease-in-out infinite; pointer-events: none; }
+@keyframes inky-shadow { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(.82); opacity: .6; } }
+.is-moving .inky__shadow { animation: inky-shadow-run .45s ease-in-out infinite; }
+@keyframes inky-shadow-run { 0%, 100% { transform: scale(.95); opacity: .8; } 50% { transform: scale(.6); opacity: .4; } }
+
+/* hover: perk up */
+.inky__body:hover .inky__sway { transform: scale(1.07) translateY(-3px); }
+
+/* idle: every so often a curious little wiggle */
+.inky__sway { animation: inky-wiggle 11s ease-in-out infinite; }
+@keyframes inky-wiggle {
+  0%, 84%, 100% { transform: rotate(0); }
+  87% { transform: rotate(-5deg) scale(1.02); }
+  90% { transform: rotate(4deg); }
+  93% { transform: rotate(-2deg); }
+  96% { transform: rotate(0); }
+}
+
+/* leaving: wind-up squash before he glides off */
+@keyframes inky-anticipate { 0% { transform: scale(1, 1); } 45% { transform: scale(1.14, .84); } 100% { transform: scale(1, 1); } }
+
+/* arriving: jelly wobble */
+@keyframes inky-settle {
+  0% { transform: scale(.88, 1.12); }
+  30% { transform: scale(1.1, .9); }
+  55% { transform: scale(.96, 1.04); }
+  80% { transform: scale(1.02, .99); }
+  100% { transform: scale(1, 1); }
+}
+
+/* ink droplets flicking off behind him while he moves (art faces right, so the trail is on the left) */
+.inky__drops i { position: absolute; left: 6%; bottom: 28%; width: 7px; height: 7px; border-radius: 50%; background: #17171a; opacity: 0; }
+.is-moving .inky__drops i { animation: inky-drop .8s ease-out infinite; }
+.inky__drops i:nth-child(2) { width: 5px; height: 5px; bottom: 42%; animation-delay: .27s !important; }
+.inky__drops i:nth-child(3) { width: 4px; height: 4px; bottom: 18%; animation-delay: .54s !important; }
+@keyframes inky-drop {
+  0% { opacity: .85; transform: translate(0, 0) scale(1); }
+  100% { opacity: 0; transform: translate(-34px, 16px) scale(.3); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .inky__sway, .inky__shadow, .inky__drops i { animation: none !important; }
+}
+
+.inky__soft { display: block; width: 100%; height: 100%; transform-origin: 50% 80%; }
+
+/* idle: a steady spray of droplets off his tail. Drop count is set by the <i /> tags in the pet component. */
+.inky__body:not(.is-moving) .inky__drops i { animation: inky-idle-drop 2.4s ease-out infinite; }
+.inky__body:not(.is-moving) .inky__drops i:nth-child(1) { left: 14%; bottom: 30%; width: 6px; height: 6px; --dx: -22px; --dy: 6px; animation-delay: -0s !important; }
+.inky__body:not(.is-moving) .inky__drops i:nth-child(2) { left: 10%; bottom: 45%; width: 4px; height: 4px; --dx: -26px; --dy: -10px; animation-delay: -1.6s !important; }
+.inky__body:not(.is-moving) .inky__drops i:nth-child(3) { left: 18%; bottom: 18%; width: 5px; height: 5px; --dx: -18px; --dy: 10px; animation-delay: -0.8s !important; }
+.inky__body:not(.is-moving) .inky__drops i:nth-child(4) { left: 8%; bottom: 58%; width: 3px; height: 3px; --dx: -20px; --dy: -16px; animation-delay: -2.0s !important; }
+.inky__body:not(.is-moving) .inky__drops i:nth-child(5) { left: 16%; bottom: 38%; width: 4px; height: 4px; --dx: -30px; --dy: 2px; animation-delay: -0.4s !important; }
+.inky__body:not(.is-moving) .inky__drops i:nth-child(6) { left: 22%; bottom: 12%; width: 3px; height: 3px; --dx: -24px; --dy: 4px; animation-delay: -1.2s !important; }
+.inky__body:not(.is-moving) .inky__drops i:nth-child(7) { left: 12%; bottom: 52%; width: 5px; height: 5px; --dx: -16px; --dy: -20px; animation-delay: -2.2s !important; }
+.inky__body:not(.is-moving) .inky__drops i:nth-child(8) { left: 20%; bottom: 25%; width: 3px; height: 3px; --dx: -32px; --dy: 14px; animation-delay: -1.8s !important; }
+.inky__body:not(.is-moving) .inky__drops i:nth-child(9) { left: 6%; bottom: 36%; width: 3px; height: 3px; --dx: -18px; --dy: -4px; animation-delay: -1.0s !important; }
+.is-moving .inky__drops i:nth-child(n+4) { animation: none; }
+@keyframes inky-idle-drop { 0% { opacity: 0; transform: translate(10px, 0) scale(.4); } 20% { opacity: .9; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.5); } }
+@media (prefers-reduced-motion: reduce) { .inky__body .inky__drops i { animation: none !important; } }
+
+/* moving: droplets whirl off the trail on uneven paths */
+.is-moving .inky__drops i:nth-child(-n+3) { animation-name: inky-swirl; animation-timing-function: linear; }
+.is-moving .inky__drops i:nth-child(1) { animation-duration: .63s; }
+.is-moving .inky__drops i:nth-child(2) { animation-duration: .47s; animation-direction: normal; }
+.is-moving .inky__drops i:nth-child(3) { animation-duration: .79s; }
+@keyframes inky-swirl { 0% { opacity: .9; transform: translate(4px, 0); } 25% { transform: translate(-9px, -9px) scale(.9); } 50% { transform: translate(-16px, 7px) scale(.75); } 75% { transform: translate(-29px, -5px) scale(.55); } 100% { opacity: 0; transform: translate(-36px, 11px) scale(.2); } }
